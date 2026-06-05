@@ -1,0 +1,172 @@
+@model IEnumerable<kiem_tra.Models.Course>
+
+@{
+    ViewData["Title"] = "Manage Courses";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    .courses-table { width: 100%; border-collapse: collapse; }
+    .courses-table thead th {
+        font-size: 11px; font-weight: 700; text-transform: uppercase;
+        letter-spacing: .8px; color: var(--text-muted);
+        padding: 12px 16px;
+        background: rgba(255,255,255,.02);
+        border-bottom: 1px solid var(--card-border);
+        white-space: nowrap;
+    }
+    .courses-table tbody td {
+        padding: 14px 16px;
+        font-size: 14px; color: #cbd5e1;
+        border-bottom: 1px solid rgba(255,255,255,.04);
+        vertical-align: middle;
+    }
+    .courses-table tbody tr:last-child td { border-bottom: none; }
+    .courses-table tbody tr:hover td { background: rgba(255,255,255,.02); }
+
+    .course-img {
+        width: 48px; height: 48px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: #1e293b;
+    }
+    .course-img-placeholder {
+        width: 48px; height: 48px;
+        border-radius: 8px;
+        background: rgba(99,102,241,.15);
+        display: flex; align-items: center; justify-content: center;
+        color: #818cf8; font-size: 20px;
+    }
+
+    .category-badge {
+        padding: 3px 10px;
+        border-radius: 99px;
+        font-size: 11px; font-weight: 600;
+        background: rgba(99,102,241,.15);
+        color: #a5b4fc;
+        white-space: nowrap;
+    }
+
+    .credits-badge {
+        padding: 3px 10px;
+        border-radius: 99px;
+        font-size: 12px; font-weight: 700;
+        background: rgba(245,158,11,.15);
+        color: #fcd34d;
+    }
+
+    .btn-action {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 6px 12px;
+        border-radius: 7px;
+        font-size: 12px; font-weight: 600;
+        text-decoration: none;
+        transition: all .2s;
+        border: none; cursor: pointer;
+    }
+    .btn-edit { background: rgba(99,102,241,.15); color: #a5b4fc; }
+    .btn-edit:hover { background: rgba(99,102,241,.3); color: #c7d2fe; }
+    .btn-delete { background: rgba(239,68,68,.12); color: #f87171; }
+    .btn-delete:hover { background: rgba(239,68,68,.25); color: #fca5a5; }
+
+    .btn-add-course {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 10px 20px;
+        background: var(--accent);
+        color: white; border-radius: 10px;
+        font-size: 14px; font-weight: 600;
+        text-decoration: none;
+        transition: background .2s;
+    }
+    .btn-add-course:hover { background: var(--accent-hover); color: white; }
+
+    .empty-state {
+        text-align: center; padding: 60px 20px;
+        color: var(--text-muted);
+    }
+    .empty-state i { font-size: 48px; margin-bottom: 12px; display: block; opacity: .4; }
+</style>
+
+<!-- Header -->
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 style="font-size:26px; font-weight:800; margin:0; color:var(--text-primary);">Manage Courses</h1>
+        <p style="margin:4px 0 0; color:var(--text-muted); font-size:13px;">
+            <i class="bi bi-collection me-1"></i>@Model.Count() học phần trong hệ thống
+        </p>
+    </div>
+    <a asp-action="Create" class="btn-add-course">
+        <i class="bi bi-plus-lg"></i> Add Course
+    </a>
+</div>
+
+<!-- Table Card -->
+<div class="a-card">
+    @if (Model.Any())
+    {
+        <table class="courses-table">
+            <thead>
+                <tr>
+                    <th>Học phần</th>
+                    <th>Giảng viên</th>
+                    <th>Tín chỉ</th>
+                    <th>Danh mục</th>
+                    <th class="text-center">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                @if (!string.IsNullOrEmpty(item.Image))
+                                {
+                                    <img src="@item.Image" class="course-img" alt="@item.Name" />
+                                }
+                                else
+                                {
+                                    <div class="course-img-placeholder">
+                                        <i class="bi bi-book"></i>
+                                    </div>
+                                }
+                                <span style="font-weight:600; color:var(--text-primary);">@item.Name</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <i class="bi bi-person-workspace" style="color:#6366f1;"></i>
+                                @item.Lecturer
+                            </div>
+                        </td>
+                        <td><span class="credits-badge">@item.Credits TC</span></td>
+                        <td>
+                            <span class="category-badge">@item.Category?.Name</span>
+                        </td>
+                        <td>
+                            <div style="display:flex; gap:6px; justify-content:center;">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn-action btn-edit">
+                                    <i class="bi bi-pencil-fill"></i> Edit
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn-action btn-delete">
+                                    <i class="bi bi-trash-fill"></i> Delete
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="bi bi-journal-x"></i>
+            <h5 style="color:var(--text-primary);">Chưa có học phần nào</h5>
+            <p style="font-size:14px;">Bấm "Add Course" để thêm học phần đầu tiên.</p>
+            <a asp-action="Create" class="btn-add-course" style="display:inline-flex;">
+                <i class="bi bi-plus-lg"></i> Add Course
+            </a>
+        </div>
+    }
+</div>

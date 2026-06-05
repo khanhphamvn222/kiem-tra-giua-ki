@@ -1,0 +1,242 @@
+@model kiem_tra.Areas.Admin.ViewModels.DashboardStatsViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    .stat-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 16px;
+        padding: 24px;
+        position: relative;
+        overflow: hidden;
+        transition: transform .2s, box-shadow .2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,.4); }
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0; right: 0;
+        width: 100px; height: 100px;
+        border-radius: 50%;
+        opacity: .07;
+        transform: translate(30%, -30%);
+    }
+    .stat-card.blue::before { background: #6366f1; }
+    .stat-card.yellow::before { background: #f59e0b; }
+    .stat-card.green::before { background: #10b981; }
+
+    .stat-icon {
+        width: 48px; height: 48px;
+        border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 22px;
+        margin-bottom: 16px;
+    }
+    .stat-icon.blue  { background: rgba(99,102,241,.15); color: #818cf8; }
+    .stat-icon.yellow{ background: rgba(245,158,11,.15);  color: #fbbf24; }
+    .stat-icon.green { background: rgba(16,185,129,.15);  color: #34d399; }
+
+    .stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .8px; font-weight: 600; margin-bottom: 6px; }
+    .stat-value { font-size: 38px; font-weight: 800; color: var(--text-primary); line-height: 1; margin-bottom: 12px; }
+    .stat-footer { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+    .stat-badge { padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+    .stat-badge.up { background: rgba(16,185,129,.15); color: #34d399; }
+
+    .section-title {
+        font-size: 16px; font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 16px;
+        display: flex; align-items: center; gap: 8px;
+    }
+
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table thead th {
+        font-size: 11px; font-weight: 700; text-transform: uppercase;
+        letter-spacing: .8px; color: var(--text-muted);
+        padding: 10px 16px;
+        background: rgba(255,255,255,.02);
+        border-bottom: 1px solid var(--card-border);
+    }
+    .data-table tbody td {
+        padding: 14px 16px;
+        font-size: 14px; color: #cbd5e1;
+        border-bottom: 1px solid rgba(255,255,255,.04);
+        vertical-align: middle;
+    }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover td { background: rgba(255,255,255,.02); }
+
+    .pill {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-width: 36px;
+        padding: 4px 10px;
+        border-radius: 99px;
+        font-size: 13px; font-weight: 700;
+    }
+    .pill.blue  { background: rgba(99,102,241,.2);  color: #a5b4fc; }
+    .pill.yellow{ background: rgba(245,158,11,.2);  color: #fcd34d; }
+    .pill.green { background: rgba(16,185,129,.2);  color: #6ee7b7; }
+
+    .chart-bar-wrap { display: flex; gap: 12px; align-items: flex-end; height: 140px; }
+    .chart-bar-group { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+    .chart-bar {
+        width: 100%;
+        border-radius: 6px 6px 0 0;
+        transition: opacity .2s;
+        cursor: default;
+    }
+    .chart-bar:hover { opacity: .75; }
+    .chart-label { font-size: 11px; color: var(--text-muted); }
+    .chart-val { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+</style>
+
+<!-- Page Header -->
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 style="font-size:26px; font-weight:800; margin:0; color:var(--text-primary);">Dashboard</h1>
+        <p style="margin:4px 0 0; color:var(--text-muted); font-size:13px;">
+            <i class="bi bi-calendar3 me-1"></i>@DateTime.Now.ToString("dddd, dd/MM/yyyy", new System.Globalization.CultureInfo("vi-VN"))
+        </p>
+    </div>
+    <a asp-area="Admin" asp-controller="Courses" asp-action="Create"
+       style="display:flex;align-items:center;gap:8px;padding:10px 18px;background:var(--accent);color:#fff;border-radius:10px;text-decoration:none;font-size:14px;font-weight:600;transition:background .2s;"
+       onmouseover="this.style.background='var(--accent-hover)'" onmouseout="this.style.background='var(--accent)'">
+        <i class="bi bi-plus-lg"></i> Add Course
+    </a>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card blue">
+            <div class="stat-icon blue"><i class="bi bi-book-half"></i></div>
+            <div class="stat-label">Tổng học phần</div>
+            <div class="stat-value">@Model.TotalCourses</div>
+            <div class="stat-footer">
+                <i class="bi bi-collection"></i>
+                <a asp-area="Admin" asp-controller="Courses" asp-action="Index"
+                   style="color:#818cf8; text-decoration:none; font-size:12px;">Xem tất cả →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card yellow">
+            <div class="stat-icon yellow"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-label">Tổng sinh viên</div>
+            <div class="stat-value">@Model.TotalStudents</div>
+            <div class="stat-footer">
+                <i class="bi bi-person-check"></i>
+                <span>Role STUDENT</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card green">
+            <div class="stat-icon green"><i class="bi bi-check2-all"></i></div>
+            <div class="stat-label">Tổng lượt đăng ký</div>
+            <div class="stat-value">@Model.TotalEnrollments</div>
+            <div class="stat-footer">
+                <span class="stat-badge up"><i class="bi bi-arrow-up me-1"></i>Active</span>
+                <span>Enrollment records</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart + Table -->
+<div class="row g-3">
+    <!-- Mini Bar Chart -->
+    <div class="col-lg-5">
+        <div class="a-card p-4 h-100">
+            <div class="section-title">
+                <i class="bi bi-bar-chart-fill" style="color:#818cf8;"></i>
+                Biểu đồ thống kê
+            </div>
+            <div class="chart-bar-wrap">
+                @{
+                    int maxVal = Math.Max(1, Math.Max(Model.TotalCourses, Math.Max(Model.TotalStudents, Model.TotalEnrollments)));
+                    int h1 = (int)((double)Model.TotalCourses / maxVal * 120);
+                    int h2 = (int)((double)Model.TotalStudents / maxVal * 120);
+                    int h3 = (int)((double)Model.TotalEnrollments / maxVal * 120);
+                }
+                <div class="chart-bar-group">
+                    <div class="chart-val">@Model.TotalCourses</div>
+                    <div class="chart-bar" style="height:@(h1)px; background:linear-gradient(180deg,#6366f1,#4338ca);"></div>
+                    <div class="chart-label">Học phần</div>
+                </div>
+                <div class="chart-bar-group">
+                    <div class="chart-val">@Model.TotalStudents</div>
+                    <div class="chart-bar" style="height:@(h2)px; background:linear-gradient(180deg,#f59e0b,#d97706);"></div>
+                    <div class="chart-label">Sinh viên</div>
+                </div>
+                <div class="chart-bar-group">
+                    <div class="chart-val">@Model.TotalEnrollments</div>
+                    <div class="chart-bar" style="height:@(h3)px; background:linear-gradient(180deg,#10b981,#059669);"></div>
+                    <div class="chart-label">Đăng ký</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Table -->
+    <div class="col-lg-7">
+        <div class="a-card h-100">
+            <div class="p-4 pb-2">
+                <div class="section-title">
+                    <i class="bi bi-table" style="color:#818cf8;"></i>
+                    Thống kê chi tiết
+                </div>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Chỉ số</th>
+                        <th class="text-center">Số lượng</th>
+                        <th>Mô tả</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <div style="width:32px;height:32px;border-radius:8px;background:rgba(99,102,241,.15);display:flex;align-items:center;justify-content:center;">
+                                    <i class="bi bi-book" style="color:#818cf8;"></i>
+                                </div>
+                                <strong>Học phần</strong>
+                            </div>
+                        </td>
+                        <td class="text-center"><span class="pill blue">@Model.TotalCourses</span></td>
+                        <td style="color:var(--text-muted);font-size:13px;">Tổng số học phần trong hệ thống</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <div style="width:32px;height:32px;border-radius:8px;background:rgba(245,158,11,.15);display:flex;align-items:center;justify-content:center;">
+                                    <i class="bi bi-people" style="color:#fbbf24;"></i>
+                                </div>
+                                <strong>Sinh viên</strong>
+                            </div>
+                        </td>
+                        <td class="text-center"><span class="pill yellow">@Model.TotalStudents</span></td>
+                        <td style="color:var(--text-muted);font-size:13px;">Tài khoản có role STUDENT</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <div style="width:32px;height:32px;border-radius:8px;background:rgba(16,185,129,.15);display:flex;align-items:center;justify-content:center;">
+                                    <i class="bi bi-check2-all" style="color:#34d399;"></i>
+                                </div>
+                                <strong>Lượt đăng ký</strong>
+                            </div>
+                        </td>
+                        <td class="text-center"><span class="pill green">@Model.TotalEnrollments</span></td>
+                        <td style="color:var(--text-muted);font-size:13px;">Tổng lượt sinh viên đăng ký học phần</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

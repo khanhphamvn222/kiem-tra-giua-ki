@@ -1,0 +1,35 @@
+## Visual Studio / ASP.NET Core
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.rsuser
+
+## Build output
+[Bb]in/
+[Oo]bj/
+TestResults/
+
+## User-specific files
+*.userosscache
+*.sln.docstates
+
+## Logs
+*.log
+
+## Local database files
+*.mdf
+*.ldf
+*.db
+*.sqlite
+*.sqlite3
+
+## Secrets and local-only settings
+secrets.json
+appsettings.Local.json
+appsettings.*.local.json
+
+## OS files
+Thumbs.db
+Desktop.ini

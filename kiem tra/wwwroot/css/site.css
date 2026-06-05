@@ -1,0 +1,95 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-container {
+  flex: 1;
+}
+
+/* Enhancements */
+.hover-white:hover {
+  color: #fff !important;
+  opacity: 1 !important;
+}
+
+.course-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.course-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
+}
+
+.course-img-wrapper {
+  position: relative;
+  height: 220px;
+  background-color: #f8f9fa;
+  overflow: hidden;
+}
+
+.course-img-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.course-card:hover .course-img-wrapper img {
+  transform: scale(1.05);
+}
+
+.search-box-custom {
+  max-width: 600px;
+  margin: 0 auto;
+  box-shadow: 0 .125rem .25rem rgba(0,0,0,.075);
+  border-radius: 50rem !important;
+  overflow: hidden;
+}
+
+.search-box-custom input {
+  border: none !important;
+  padding: 0.75rem 1.5rem;
+}
+.search-box-custom input:focus {
+  box-shadow: none !important;
+}
+
+.search-box-custom .btn {
+  border: none;
+  border-radius: 0;
+  padding: 0.75rem 1.5rem;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}

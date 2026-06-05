@@ -1,0 +1,111 @@
+@model kiem_tra.ViewModels.CourseListViewModel
+@{
+    ViewData["Title"] = "Courses Overview";
+}
+
+<div class="text-center mb-5 mt-3">
+    <h1 class="display-4 fw-bold text-primary mb-3">Discover the Perfect Course</h1>
+    <p class="text-muted fs-5">Enhance your skills and unlock new opportunities</p>
+</div>
+
+<!-- Search Form -->
+<form asp-action="Index" method="get" class="mb-5">
+    <div class="input-group search-box-custom bg-white">
+        <input type="text" name="searchTerm" class="form-control" placeholder="What do you want to learn today?" value="@Model.SearchTerm" />
+        <button type="submit" class="btn btn-primary px-4 fw-bold"><i class="bi bi-search me-1"></i> Search</button>
+        @if (!string.IsNullOrEmpty(Model.SearchTerm))
+        {
+            <a asp-action="Index" class="btn btn-light text-secondary border-start px-3" title="Clear Search">
+                <i class="bi bi-x-lg"></i>
+            </a>
+        }
+    </div>
+</form>
+
+@if (!string.IsNullOrEmpty(Model.SearchTerm))
+{
+    <p class="text-muted mb-4">Showing results for: <strong>"@Model.SearchTerm"</strong></p>
+}
+
+<div class="row g-4 mb-5">
+    @foreach (var course in Model.Courses)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 course-card">
+                <div class="course-img-wrapper position-relative">
+                    @if (!string.IsNullOrEmpty(course.Image))
+                    {
+                        <img src="@course.Image" alt="@course.Name" />
+                    }
+                    else
+                    {
+                        <div class="w-100 h-100 bg-light d-flex align-items-center justify-content-center text-muted">
+                            <i class="bi bi-image fs-1 text-opacity-25"></i>
+                        </div>
+                    }
+                    <span class="position-absolute top-0 end-0 m-3 badge rounded-pill bg-dark bg-opacity-75">
+                        <i class="bi bi-star-fill text-warning me-1"></i> @course.Credits Credits
+                    </span>
+                    @if(course.Category != null)
+                    {
+                        <span class="position-absolute bottom-0 start-0 m-3 badge bg-primary">
+                            @course.Category.Name
+                        </span>
+                    }
+                </div>
+
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title fw-bold text-dark mb-3">@course.Name</h5>
+                    <div class="text-muted small mb-3">
+                        <i class="bi bi-person-workspace me-2 text-primary"></i> <strong>Lecturer:</strong> @course.Lecturer
+                    </div>
+                    <div class="mt-auto pt-3 border-top">
+                        @if(User.IsInRole("STUDENT"))
+                        {
+                            <form asp-area="" asp-controller="Enroll" asp-action="EnrollCourse" method="post" class="w-100">
+                                <input type="hidden" name="courseId" value="@course.Id" />
+                                <button type="submit" class="btn btn-outline-primary w-100 fw-bold rounded-pill">
+                                    <i class="bi bi-check-circle me-1"></i> Enroll Now
+                                </button>
+                            </form>
+                        }
+                        else if (!User.Identity.IsAuthenticated)
+                        {
+                            <a asp-area="" asp-controller="Account" asp-action="Login" class="btn btn-light w-100 fw-bold rounded-pill text-primary border">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Login to Enroll
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="btn btn-secondary w-100 rounded-pill disabled">Admin không đăng ký</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (Model.Courses.Count() == 0)
+{
+    <div class="text-center py-5">
+        <i class="bi bi-journal-x display-1 text-muted mb-3"></i>
+        <h3 class="text-muted">No courses found</h3>
+        <p>Try adjusting your search terminology.</p>
+    </div>
+}
+
+<!-- Pagination -->
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Course pagination" class="mt-4">
+        <ul class="pagination pagination-lg justify-content-center">
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                    <a class="page-link shadow-none" asp-action="Index" asp-route-page="@i" asp-route-searchTerm="@Model.SearchTerm">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

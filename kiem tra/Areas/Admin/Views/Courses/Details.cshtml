@@ -1,0 +1,35 @@
+@model kiem_tra.Models.Course
+
+@{
+    ViewData["Title"] = "Course Details";
+    Layout = "_AdminLayout";
+}
+
+<h1 class="mt-4">Course Details</h1>
+<hr />
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Name)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Name)</dd>
+
+        <dt class="col-sm-3">Image</dt>
+        <dd class="col-sm-9">
+            @if(!string.IsNullOrEmpty(Model.Image)) {
+                <img src="@Model.Image" alt="@Model.Name" width="200" />
+            }
+        </dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Credits)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Credits)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Lecturer)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Lecturer)</dd>
+
+        <dt class="col-sm-3">Category</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Category.Name)</dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-warning">Edit</a> |
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</div>

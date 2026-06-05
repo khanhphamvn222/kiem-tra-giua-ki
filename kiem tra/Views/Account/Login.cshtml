@@ -1,0 +1,68 @@
+@model kiem_tra.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 col-lg-5">
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-header bg-primary bg-gradient text-white text-center py-4 rounded-top-4">
+                <i class="bi bi-box-arrow-in-right fs-1 d-block mb-2"></i>
+                <h3 class="mb-0 fw-bold">Welcome Back</h3>
+                <p class="mb-0 text-white-50">Log in to CourseApp to continue</p>
+            </div>
+
+            <div class="card-body p-4 p-md-5">
+                <form id="account" method="post">
+                    <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Username" class="form-control" placeholder="Username" />
+                        <label asp-for="Username"><i class="bi bi-person me-2"></i>Username</label>
+                        <span asp-validation-for="Username" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-floating mb-4">
+                        <input asp-for="Password" class="form-control" placeholder="Password" />
+                        <label asp-for="Password"><i class="bi bi-lock me-2"></i>Password</label>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" asp-for="RememberMe" id="rememberMe">
+                        <label class="form-check-label text-muted" for="rememberMe">
+                            @Html.DisplayNameFor(m => m.RememberMe)
+                        </label>
+                    </div>
+
+                    <div class="d-grid mb-4">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm">
+                            Submit Login
+                        </button>
+                    </div>
+                </form>
+
+                <div class="position-relative mb-4">
+                    <hr class="text-muted border-secondary border-opacity-50">
+                    <span class="position-absolute top-50 start-50 translate-middle bg-white px-2 text-muted small fw-bold">OR</span>
+                </div>
+
+                <form asp-action="ExternalLogin" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-outline-danger btn-lg rounded-pill fw-bold d-flex align-items-center justify-content-center" name="provider" value="Google">
+                            <i class="bi bi-google me-2"></i> Continue with Google
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+            <div class="card-footer bg-light border-0 text-center py-3 rounded-bottom-4">
+                <p class="mb-0 text-muted">Don't have an account? <a asp-action="Register" class="fw-bold text-primary text-decoration-none">Sign up here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
